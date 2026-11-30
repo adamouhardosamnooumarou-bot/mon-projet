@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html>
-<head>
-<title>Mon Premier Site</title>
-<style>
-body { text-align: center; font-family: sans-serif; background: #111; color: white; padding-top: 100px; }
-h1 { color: #00ff88; }
-button { padding: 15px 30px; font-size: 18px; border: none; border-radius: 10px; background: #00ff88; }
-</style>
-</head>
-<body>
-<h1>👋 Salut, moi c'est Adamou !</h1>
-<p>Mon premier site hébergé sur GitHub depuis Termux</p>
-<button onclick="alert('Merci d\'être passé !')">Clique-moi</button>
-<p><br>Fait depuis Niamey 🇳🇪</p>
-</body>
-</html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Inscription & Paiement - Adamou</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#0f172a;color:white;display:flex;justify-content:center;padding:20px}.card{background:#1e293b;width:100%;max-width:420px;border-radius:20px;padding:25px}h1{color:#00ff88;text-align:center;font-size:22px}p{color:#cbd5e1;text-align:center;font-size:14px}input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:none;background:#0f172a;color:white;border:1px solid #334155}button{width:100%;padding:14px;border:none;border-radius:10px;background:#00ff88;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}.google{background:white;color:#111}.hidden{display:none}.pay-btn{background:#334155;color:white;text-align:left;display:flex;justify-content:space-between}.pay-btn.active{background:#00ff88;color:#111}.success{background:#052e16;border:1px solid #00ff88;padding:15px;border-radius:12px;text-align:center}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body><div class="card">
+<div id="auth"><h1>👋 Bienvenue</h1><p>Crée ton compte pour continuer</p><input id="nom" placeholder="Nom complet"><input id="email" type="email" placeholder="Email"><input id="tel" type="tel" placeholder="Numéro ex: 88 35 45 71"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="creerCompte()">Créer mon compte</button><button class="google" onclick="googleLogin()">🔍 Continuer avec Google</button></div>
+<div id="paiement" class="hidden"><h1>💳 Paiement en ligne</h1><p>Bonjour <b id="showNom"></b> !</p><input id="montant" type="number" placeholder="Montant FCFA" value="5000"><button class="pay-btn" onclick="choisir(this,'MyNita')">📱 MyNita <span>›</span></button><button class="pay-btn" onclick="choisir(this,'Amanat')">💰 Amanat <span>›</span></button><button class="pay-btn" onclick="choisir(this,'Airtel Money')">📞 Airtel Money <span>›</span></button><button class="pay-btn" onclick="choisir(this,'Orange Money')">🍊 Orange Money <span>›</span></button><p><small>Paiement vers : <b>+227 88 35 45 71</b><br>Adamou Hardo Sambo Oumarou</small></p><input id="numPay" type="tel" placeholder="Ton numéro de paiement"><button onclick="payer()">Payer maintenant</button></div>
+<div id="fini" class="hidden"><div class="success"><h1>✅ Paiement réussi !</h1><p id="detail"></p><p><b>📩 SMS :</b></p><p style="background:#0f172a;padding:12px;border-radius:10px">"Adamou Hardo Sambo Oumarou vous remercie de votre choix"</p></div><button onclick="location.reload()">Autre paiement</button></div>
+</div>
+<script>
+const firebaseConfig={apiKey:"AIzaSyCfrZllal-MSoH0b6bA4JUcTs",authDomain:"cours-en-ligne-47910.firebaseapp.com",projectId:"cours-en-ligne-47910",storageBucket:"cours-en-ligne-47910.firebasestorage.app",messagingSenderId:"189296570448",appId:"1:189296570448:web:213c66b04cb4a9144de5b5",measurementId:"G-93F7W3NPX0"};
+firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+let methode="",user={};
+async function creerCompte(){let nom=document.getElementById('nom').value;let email=document.getElementById('email').value;let tel=document.getElementById('tel').value;if(!nom||!email||!tel){alert("Remplis nom, email et numéro");return;}user={nom,email,tel,date:new Date().toLocaleString()};try{await db.collection("utilisateurs").add(user);alert("Compte enregistré !");allerPaiement();}catch(e){alert("Erreur Firebase: "+e.message);}}
+function googleLogin(){let nom=prompt("Ton nom pour la démo Google :");if(!nom)return;user={nom,email:"compte@gmail.com",tel:"",date:new Date().toLocaleString()};db.collection("utilisateurs").add(user);allerPaiement();}
+function allerPaiement(){document.getElementById('auth').classList.add('hidden');document.getElementById('paiement').classList.remove('hidden');document.getElementById('showNom').innerText=user.nom;}
+function choisir(btn,m){methode=m;document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+async function payer(){let montant=document.getElementById('montant').value;let num=document.getElementById('numPay').value;if(!methode){alert("Choisis MyNita, Amanat ou Airtel Money");return;}if(!montant||!num){alert("Entre montant et numéro");return;}try{await db.collection("paiements").add({nom:user.nom,email:user.email,tel:user.tel,montant:methode,montantFCFA:montant,numPay:num,date:new Date().toLocaleString()});}catch(e){}document.getElementById('paiement').classList.add('hidden');document.getElementById('fini').classList.remove('hidden');document.getElementById('detail').innerHTML=user.nom+", tu as payé <b>"+montant+" FCFA</b> via <b>"+methode+"</b> vers <b>+227 88 35 45 71</b>";}
+</script></body></html>
